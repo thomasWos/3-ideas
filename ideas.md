@@ -1,6 +1,30 @@
 # 3 Ideas From Me
 
-Extracted from the James Clear 3-2-1 newsletter archive: 381 issues, 1143 ideas.
+Extracted from the James Clear 3-2-1 newsletter archive: 382 issues, 1146 ideas.
+
+---
+
+## 2026-11-26
+
+“You are not your grand plans. You are your daily patterns.”
+
+“Your favorite athlete’s first workout was just as bad as yours.
+
+Your favorite chef’s first meal was just as bad as yours.
+
+Your favorite artist’s first work was just as bad as yours.
+
+Keep going.”
+
+“The balance of life:
+
+Thinking only of today degrades the experience of tomorrow. Delay gratification.
+
+Thinking only of tomorrow degrades the experience of today. Don’t wait to begin living.
+
+Which one do you need to emphasize right now?”
+
+[source](https://jamesclear.com/3-2-1/november-26-2026)
 
 ---
 
