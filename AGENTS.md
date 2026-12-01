@@ -5,13 +5,13 @@ Read `README.md` for the full design rationale and edge-case table.
 
 ## What this is
 
-Scrapes the "3 Ideas From Me" section from all 380 issues of the James Clear
-3-2-1 newsletter and bundles it into a single-file offline reader.
+Scrapes the "3 Ideas From Me" section from every issue of the James Clear 3-2-1
+newsletter and bundles it into a single-file offline reader.
 
 ## Commands
 
 ```bash
-./fetch.sh          # network: 384 API responses -> raw/   (~5.5 MB)
+./fetch.sh          # network: every API page -> raw/
 python3 extract.py  # raw/ -> ideas.{json,md,csv}          (offline)
 python3 build_ui.py # ideas.json -> index.html             (offline)
 open index.html
@@ -31,19 +31,30 @@ dependency — do not add it.
 ## Hard invariant — check this after any parser change
 
 ```
-issues parsed : 380 / 384 entries
-ideas         : 1140
+issues parsed : X / Y entries
+ideas         : N
 not exactly 3 : 0
 ```
 
-380 issues × exactly 3 ideas = 1140. Any other number means a regression.
+The totals grow every week, so **never hardcode them**. The invariant is the
+shape of the report, not the numbers: `N == X × 3`, `not exactly 3` is `0`, and
+`X / Y` stays stable as issues are added (`Y` is the API's `X-WP-Total`).
 `extract.py` prints this report on every run; read it before committing.
 
 These are *expected* results, not bugs:
-- `no section : 4` — non-newsletter pages (`/refer`, `/refer-thanks`,
+- `no section` > 0 — non-newsletter pages (`/refer`, `/refer-thanks`,
   `/sign-up-for-…`, `/confirmed`).
-- 36 duplicate ideas across issues — the author re-runs older material.
-- 4 issues carry a non-empty `intro` field.
+- duplicate ideas across issues — the author re-runs older material.
+- a few issues carry a non-empty `intro` field.
+
+## Automation
+
+`.github/workflows/pages.yml` refreshes and deploys on a Saturday `schedule` plus
+`workflow_dispatch`. Don't trust the `schedule` trigger: since 2026-08-26 those
+runs start hours late or are never created (no run, log or API record), while
+`workflow_dispatch` starts in seconds. So: never make a step depend on
+`github.event_name` or on wall-clock time, and keep every run safe to start at
+any moment — they all re-fetch and re-extract everything.
 
 ## Generated files — never hand-edit
 
@@ -62,12 +73,11 @@ edge-case table in `README.md`. Two traps that have already been hit:
 1. **The roman-numeral marker regex must be anchored on both sides.** An
    unanchored version matches any paragraph containing the letter I, so
    `<p>In the long run…</p>` becomes an idea boundary. Output still *looks*
-   plausible but drops to 1,120 garbled ideas instead of 1,122 (when the
-   corpus was 374 issues).
+   plausible but inflates the idea count by a few percent.
 
 2. **Leading text before the first marker is ambiguous.** Fewer than 3 markers
    means a marker is missing (text is an idea); all 3 present means it is an
-   intro sentence (`intro` field). Conflating them breaks 6 real issues.
+   intro sentence (`intro` field). Conflating them breaks real issues.
 
 Also: strip *both* share-embed variants (`<div class="twitter-share">` and bare
 `ctt.ac` anchors), or `"Share this on Twitter"` leaks into idea text.
@@ -88,12 +98,12 @@ Also: strip *both* share-embed variants (`<div class="twitter-share">` and bare
 There is no test suite. Minimum bar before calling parser work done:
 
 ```bash
-python3 extract.py | head -3          # must show 380 / 1140 / 0
+python3 extract.py | head -3          # not exactly 3 : 0, ideas == 3 × parsed
 python3 -c "
 import json; d=json.load(open('ideas.json'))
 t=[i for r in d for i in r['ideas']]
-assert len(d)==380 and len(t)==1140
 assert all(len(r['ideas'])==3 for r in d)
+assert len(t) == 3 * len(d)
 bad=[x for x in t if 'ctt.ac' in x or 'Share this on Twitter' in x]
 assert not bad, bad[:2]
 print('ok')"

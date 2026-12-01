@@ -4,14 +4,14 @@ Every **"3 Ideas From Me"** section from every issue of the [James Clear 3-2-1
 newsletter](https://jamesclear.com/3-2-1), extracted into a searchable local
 archive.
 
-**380 issues · 1,140 ideas · Aug 2019 → Nov 2026 · ~48,000 words**
+**Every issue since Aug 2019 · one offline HTML file · numbers in `ideas.json`**
 
 ---
 
 ## Quick start
 
 ```bash
-./fetch.sh          # download all 384 archive entries -> raw/
+./fetch.sh          # download every archive entry -> raw/
 python3 extract.py  # parse "3 Ideas From Me" -> ideas.{json,md,csv}
 python3 build_ui.py # bundle ideas.json -> index.html
 open index.html
@@ -37,12 +37,12 @@ irrelevant — the entire corpus is exposed through the REST API:
 
 ```
 GET https://jamesclear.com/wp-json/wp/v2/3-2-1?per_page=100&page=N
-→ X-WP-Total: 384
+→ X-WP-Total: <the whole archive>
 ```
 
-Four requests return every issue as JSON with rendered HTML, publication date,
-and canonical URL. The raw responses are cached in `raw/` (~5.5 MB) so the
-parser can be re-run without hitting the network.
+A handful of requests (100 issues per page) returns every issue as JSON with
+rendered HTML, publication date, and canonical URL. The raw responses are cached
+in `raw/` so the parser can be re-run without hitting the network.
 
 ### 2. `extract.py` — parsing
 
@@ -56,7 +56,7 @@ parser.**
 
 ### 3. `build_ui.py` — the reader
 
-Inlines `ideas.json` into a single self-contained `index.html` (~386 KB). No
+Inlines `ideas.json` into a single self-contained `index.html`. No
 server, no CDN, no network calls. It works from `file://`, survives being
 emailed, and will still open in ten years.
 
@@ -76,7 +76,7 @@ emailed, and will still open in ten years.
 
 ## The reader
 
-Press <kbd>/</kbd> to search — with 1,140 items, search *is* the interface.
+Press <kbd>/</kbd> to search — at this size, search *is* the interface.
 
 | Key | Action |
 |---|---|
@@ -108,52 +108,55 @@ invariant breaks.**
 | 3 | One issue omits the period: `<p>II</p>` (2026-04-16) | Make the period optional |
 | 4 | Two share-embed variants: a `<div class="twitter-share">` block, *and* a bare `ctt.ac` "Share this on Twitter" anchor inside a `<p>` | Strip both; they otherwise leak into the idea text |
 | 5 | Some ideas contain `<ul>` lists (e.g. 2021-01-14) | Render list items as `- …` instead of dropping them |
-| 6 | Two issues have **no `I.` marker at all** (2020-07-16, 2022-12-15) | Treat leading text as an idea — *but only if* fewer than 3 markers were found |
-| 7 | Four issues have all 3 markers *plus* a genuine intro sentence (2023-06-15, 2025-01-23, 2026-01-01, 2026-05-28) | Same leading-text detection, but store it as `intro` rather than an idea |
+| 6 | Some issues have **no `I.` marker at all** (e.g. 2020-07-16, 2022-12-15) | Treat leading text as an idea — *but only if* fewer than 3 markers were found |
+| 7 | Some issues have all 3 markers *plus* a genuine intro sentence (e.g. 2023-06-15, 2025-01-23, 2026-01-01) | Same leading-text detection, but store it as `intro` rather than an idea |
 
 Rules 6 and 7 are the subtle pair: leading text before the first marker means a
 **missing marker** when markers < 3, and an **intro sentence** when all 3 are
-present. Conflating them produces 4 issues with four "ideas" or 2 issues with
-two.
+present. Conflating them gives those issues the wrong number of ideas.
 
 > **A trap worth naming.** The marker regex must be anchored on *both* sides of
 > the roman numeral. An unanchored version also matches any paragraph merely
 > *containing* the letter I — so `<p>In the long run…</p>` becomes an idea
-> boundary. When the corpus was 374 issues this produced 1,120 garbled ideas
-> instead of 1,122 and looked superficially plausible. Anchor with the `_FILLER`
-> character class, and always confirm the count is exactly 380 × 3.
+> boundary. It produced garbled ideas — roughly 4% more than there should be —
+> and looked superficially plausible. Anchor with the `_FILLER` character class,
+> and always confirm every parsed issue has exactly three ideas.
 
 ---
 
 ## Validation
 
-`extract.py` prints a report; these numbers are the **regression invariant**:
+`extract.py` prints a report. The totals grow with every issue, so the
+**invariant is a ratio, not a number**:
 
 ```
-issues parsed : 380 / 384 entries
-ideas         : 1140
-no section    : 4
+issues parsed : X / Y entries
+ideas         : N
+no section    : Z
 not exactly 3 : 0
 ```
 
-If `not exactly 3` is anything other than `0`, or `ideas` is not `1140`, the
-parser has regressed. Check the table above before changing anything.
+`Y` is the API's `X-WP-Total`, so `X / Y` must stay stable as issues are added;
+`N` must equal `X × 3`; and `not exactly 3` must be `0`. Anything else means the
+parser has regressed — check the table above before changing anything.
+
+`no section` is expected to be non-zero: those entries are not newsletters
+(`/refer`, `/refer-thanks`, `/sign-up-for-…`, `/confirmed`).
 
 Additional checks that were run when this pipeline was built:
 
 - Zero artifacts in output: no `ctt.ac`, no `Share this on Twitter`, no stray
   HTML or HTML entities, no leakage from the adjacent "1 QUESTION FOR YOU" /
   "2 QUOTES FROM OTHERS" sections.
-- The 4 entries without a section are **expected** — they are not newsletters
-  (`/refer`, `/refer-thanks`, `/sign-up-for-…`, `/confirmed`).
-- Four random issues were re-fetched from the **live web pages** and their ideas
-  matched the parsed output exactly.
+- A few random issues were re-fetched from the **live web pages** and their
+  ideas matched the parsed output exactly.
 
 > There is **no automated test suite in this repo.** Verification was done
 > ad-hoc (Node + Playwright for the UI, direct assertions against the data). The
 > invariant above is currently the regression check. If you add real tests, the
-> highest-value ones are: assert 1140 ideas, assert every issue has exactly 3,
-> and assert no issue text contains `ctt.ac` or `Share this on Twitter`.
+> highest-value ones are: assert every issue has exactly 3 ideas, assert
+> `ideas == 3 × issues`, and assert no issue text contains `ctt.ac` or
+> `Share this on Twitter`.
 
 ---
 
@@ -167,18 +170,30 @@ The repo is also refreshed and deployed by GitHub Actions. The workflow lives in
 - **Manual:** `workflow_dispatch` from the Actions tab, or
   `gh workflow run pages.yml`.
 
-Two deliberate choices in that cron:
+### GitHub's scheduler is late, and sometimes absent
 
-- **It runs at :17, not :00.** GitHub documents that scheduled runs can be
-  delayed — and sometimes dropped — during high load, and *the start of every
-  hour is the busiest window*. A weekly job at minute 0 is the most likely
-  kind to be skipped.
-- **It uses an explicit `timezone`,** so the local time stays 06:17 across
+`workflow_dispatch` starts in seconds. `schedule` runs frequently start **hours
+late**, and some are never created at all. A dropped tick leaves no run, no log
+and no API record, so it cannot be detected from inside the repository; the
+long-running public report is [community discussion
+#206019](https://github.com/orgs/community/discussions/206019). This repo has
+seen a scheduled run arrive **6 h 40 min** after its slot.
+
+What that means for the two choices in the cron:
+
+- **`:17` off the hour** keeps the job away from the busiest minute, which
+  GitHub documents as the worst time to schedule — but since August 2026 runs
+  at `:17`, `:23` and `:37` are delayed too, so it is no guarantee.
+- **The explicit `timezone`** keeps the *intended* local time at 06:17 across
   daylight saving instead of drifting by an hour.
 
-A dropped run is not data loss: `fetch.sh` re-downloads the whole archive and
-`extract.py` reprocesses all of it, so the next run simply picks up everything
-that was missed. The only cost is up to a week of staleness.
+Treat the weekly refresh as "some time around the weekend", and dispatch it by
+hand when it matters (`gh workflow run pages.yml`).
+
+A late, dropped or duplicated run is not data loss: `fetch.sh` re-downloads the
+whole archive and `extract.py` reprocesses all of it, so every run is a full
+rebuild and the next one picks up whatever was missed. The only cost is
+staleness.
 
 Each run does the full pipeline — `fetch.sh`, `extract.py`, `build_ui.py` — then:
 
@@ -202,13 +217,13 @@ The workflow file must be on the default branch — `workflow_dispatch` and
 
 ## Data notes
 
-- **36 ideas appear more than once.** These are genuine repeats — James Clear
+- **Some ideas appear more than once.** These are genuine repeats — James Clear
   re-runs older material (e.g. the 2020 "learn by teaching" idea returns in
-  2025-05-08 and 2025-08-21). 1,140 total, 1,104 unique. Dedupe if you prefer.
+  2025-05-08 and 2025-08-21). Dedupe if you prefer; the archive keeps them.
 - **Ideas are verbatim**, including original paragraph breaks and curly quotes.
   Text is not paraphrased, re-ordered, or truncated.
-- The 4 issues with an `intro` keep that sentence in `ideas.json` as `intro`, so
-  it is never mistaken for an idea.
+- Issues with an `intro` keep that sentence in `ideas.json` as `intro`, so it is
+  never mistaken for an idea.
 
 ## Use of the source
 
