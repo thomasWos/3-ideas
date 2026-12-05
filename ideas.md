@@ -1,6 +1,28 @@
 # 3 Ideas From Me
 
-Extracted from the James Clear 3-2-1 newsletter archive: 382 issues, 1146 ideas.
+Extracted from the James Clear 3-2-1 newsletter archive: 383 issues, 1149 ideas.
+
+---
+
+## 2026-12-03
+
+“If you want the quality of your ideas to improve, try getting more of your information from sources that don’t have advertisements.
+
+More books, documentaries, essays, and academic papers.
+
+Fewer social media feeds, ad-supported podcasts, and cable news.
+
+When you can’t sell attention, you have to deliver value.”
+
+“It’s all in the revision.
+
+Great products are just early products, revised many times. Great writing is clunky writing, cleaned up and clarified.
+
+The first attempt is simply raw material. Revise, revise, revise.”
+
+“A reminder: Keep it light and fun.”
+
+[source](https://jamesclear.com/3-2-1/december-3-2026)
 
 ---
 
