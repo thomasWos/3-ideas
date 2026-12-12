@@ -1,6 +1,20 @@
 # 3 Ideas From Me
 
-Extracted from the James Clear 3-2-1 newsletter archive: 383 issues, 1149 ideas.
+Extracted from the James Clear 3-2-1 newsletter archive: 384 issues, 1152 ideas.
+
+---
+
+## 2026-12-10
+
+“The mistakes are not so bad if you do not add to them.”
+
+“The competition will offer less resistance than your mind.
+
+The secret is to avoid getting in your own way. To give yourself permission to go for it and not talk yourself out of it. To keep your spirits high even when progress is slow. To remain open and continue learning the lessons life brings to you. The real battle is within.”
+
+“Your career. Your relationships. Your life. You do not choose them once, you choose them every day. There is never a day in which you do not have the power to change things. But for anything to change, there must be a day when you finally make the choice.”
+
+[source](https://jamesclear.com/3-2-1/december-10-2026)
 
 ---
 
