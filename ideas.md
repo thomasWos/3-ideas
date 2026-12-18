@@ -1,6 +1,24 @@
 # 3 Ideas From Me
 
-Extracted from the James Clear 3-2-1 newsletter archive: 384 issues, 1152 ideas.
+Extracted from the James Clear 3-2-1 newsletter archive: 385 issues, 1155 ideas.
+
+---
+
+## 2026-12-17
+
+“The world seems to be accustomed to delaying gratification less and less, which means the rewards of delaying gratification grow more and more.”
+
+“It only takes five minutes to break the cycle.
+
+Five minutes of exercise and you are back on the path. Five minutes of writing and the manuscript is moving forward again. Five minutes of conversation and the relationship is restored.
+
+It doesn’t take much to feel good again.”
+
+“You can go to hell without moving an inch, just focus on what you lack.
+
+You can taste heaven without leaving earth, just rejoice in what you have.”
+
+[source](https://jamesclear.com/3-2-1/december-17-2026)
 
 ---
 
